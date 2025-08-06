@@ -21,16 +21,21 @@ client = SimpleUDPClient("127.0.0.1", 4560)
 feed = NYCTFeed("A", api_key=mta_api_key)
 
 while True:
-    trains = feed.filter_trips(line_id=["A"], headed_for_stop_id=["A31S"], underway=True)
-    closest = getClosestTrains(trains, "A", "A31S")
+    trainsA = feed.filter_trips(line_id=["A"], headed_for_stop_id=["A31S"], underway=True)
+    closest = getClosestTrains(trainsA, "A", "A31S")
+
+    trainsC = feed.filter_trips(line_id=["C"], headed_for_stop_id=["A31S"], underway=True)
+    closest += getClosestTrains(trainsC, "C", "A31S")
+
+    trainsC = feed.filter_trips(line_id=["E"], headed_for_stop_id=["A31S"], underway=True)
+    closest += getClosestTrains(trainsC, "E", "A31S")
     
     if closest:
-        line, seconds = closest
         print("sending to sonic pi")
-        client.send_message("/mta/arrival", [line, seconds])
+        client.send_message("/mta/arrival", closest)
     else:
         print("No upcoming trains found.")
     
-    time.sleep(15) 
+    time.sleep(5) 
 
 
